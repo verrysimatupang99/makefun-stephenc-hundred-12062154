@@ -3,13 +3,18 @@ import { join } from "node:path";
 import { pitch } from "./src/pitch.ts";
 import { renderPitch } from "./src/render.ts";
 import { inspectEntry } from "./src/validate.ts";
+import { inspectRubric } from "./src/rubric.ts";
 
 const artifact = renderPitch(pitch);
 const report = inspectEntry(artifact);
+const rubric = inspectRubric(artifact);
 
-if (!report.ok) {
+if (!report.ok || !rubric.ok) {
   for (const problem of report.problems) {
     console.error(`entry invalid: ${problem}`);
+  }
+  for (const problem of rubric.problems) {
+    console.error(`rubric evidence missing: ${problem}`);
   }
   process.exit(1);
 }
@@ -27,5 +32,5 @@ if (written !== artifact) {
 }
 
 console.log(
-  `wrote ${artifactPath} (${report.bytes} bytes, ${report.words} words, ${report.lines} lines)`,
+  `wrote ${artifactPath} (${report.bytes} bytes, ${report.words} words, ${report.lines} lines, ${rubric.evidence.length} rubric checks)`,
 );
